@@ -1,0 +1,102 @@
+m255
+K4
+z2
+!s11f vlog 2021.1 2021.01, Jan 19 2021
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+dC:/Users/Ahmad Ghazy/Desktop/kareem wassem/Homeworks/Homework 4/Simulation
+vSingle_Port_synch_ram
+Z0 !s110 1754328276
+!i10b 1
+!s100 W]O<m1?K<B@o_S]GSWc[Y3
+ICcZSH<LH9Mj`ELQ`CD3bA0
+Z1 dC:/Users/Ahmad Ghazy/Desktop/kareem wassem/Final Project
+w1754174253
+8final_project_ram.v
+Ffinal_project_ram.v
+!i122 2
+L0 1 43
+Z2 VDg1SIo80bB@j0V0VzS_@n1
+Z3 OL;L;2021.1;73
+r1
+!s85 0
+31
+Z4 !s108 1754328276.000000
+!s107 SPI_wrapper.v|final_project_ram.v|spi.v|
+Z5 !s90 -reportprogress|300|spi.v|final_project_ram.v|SPI_wrapper.v|
+!i113 0
+Z6 o-L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+Z7 tCvgOpt 0
+n@single_@port_synch_ram
+vSinglePortRAM
+!s110 1754052413
+!i10b 1
+!s100 MP3>UV`j[_?Ca1lA5^SIW3
+I_TioM<]]g`ZIl`gZ_NCmY2
+R1
+w1754052347
+8C:/Users/Ahmad Ghazy/Desktop/kareem wassem/Final Project/final_project_ram.v
+FC:/Users/Ahmad Ghazy/Desktop/kareem wassem/Final Project/final_project_ram.v
+!i122 1
+L0 2 26
+R2
+R3
+r1
+!s85 0
+31
+!s108 1754052413.000000
+!s107 C:/Users/Ahmad Ghazy/Desktop/kareem wassem/Final Project/final_project_ram.v|
+!s90 -reportprogress|300|-work|work|-vopt|-stats=none|C:/Users/Ahmad Ghazy/Desktop/kareem wassem/Final Project/final_project_ram.v|
+!i113 0
+o-work work -L mtiAvm -L mtiRnm -L mtiOvm -L mtiUvm -L mtiUPF -L infact
+R7
+n@single@port@r@a@m
+vspi
+R0
+!i10b 1
+!s100 4;]5C1UXb4MOJ=`eB2=^k2
+Io4FaVJ]`>PP6Yj8zV1]]Y1
+R1
+Z8 w1754174254
+8spi.v
+Fspi.v
+!i122 2
+L0 1 170
+R2
+R3
+r1
+!s85 0
+31
+R4
+Z9 !s107 SPI_wrapper.v|final_project_ram.v|spi.v|
+R5
+!i113 0
+R6
+R7
+vSPI_wrapper
+R0
+!i10b 1
+!s100 5AH?TNMo>DJ1gRTcm[XMR1
+I<50h`[_85cZZjOEE]<@>23
+R1
+R8
+8SPI_wrapper.v
+FSPI_wrapper.v
+!i122 2
+L0 1 11
+R2
+R3
+r1
+!s85 0
+31
+R4
+R9
+R5
+!i113 0
+R6
+R7
+n@s@p@i_wrapper
