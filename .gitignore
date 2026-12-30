@@ -1,0 +1,11 @@
+# QuestaSim / ModelSim generated files
+work/
+transcript
+*.wlf
+*.mpf
+*.mti
+# Vivado generated files
+*.jou
+*.log
+*.str
+.Xil/

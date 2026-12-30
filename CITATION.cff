@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this design, please cite it as below."
+title: "SPI Slave with Single Port RAM (Verilog, FPGA)"
+authors:
+  - family-names: Ghazy
+    given-names: Ahmed
+license: CC-BY-NC-4.0
+repository-code: "https://github.com/ahmeddghazyy/SPI-Slave-with-Single-Port-RAM"
+type: software
+keywords:
+  - SPI
+  - Verilog
+  - FPGA
+  - FSM
+  - RAM
+  - Vivado
+  - QuestaSim
