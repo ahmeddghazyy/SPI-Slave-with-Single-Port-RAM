@@ -1,10 +1,10 @@
 # SPI-Slave-with-Single-Port-RAM
 
-**SPI slave interface with a 256 × 8 single-port synchronous RAM, written in Verilog HDL. The design includes an FSM-based SPI slave, a self-checking QuestaSim testbench, Basys 3 (Artix-7) constraints with an ILA debug core, and the Vivado implementation outputs.**
+**SPI slave interface with a 256 × 8 single-port synchronous RAM, written in Verilog HDL. The design includes an FSM-based SPI slave, a testbench simulated in QuestaSim and Vivado, Basys 3 (Artix-7) constraints with an ILA debug core, and the Vivado implementation outputs and results.**
 
 Author: **Ahmed Ghazy**.
 
-[[Introduction](#introduction)] [[Repository layout](#repository-layout)] [[Architecture](#architecture)] [[SPI protocol](#spi-protocol)] [[SPI slave FSM](#spi-slave-fsm)] [[Single-port RAM](#single-port-ram)] [[Verification](#verification)] [[FPGA implementation](#fpga-implementation)] [[Run it yourself](#run-it-yourself)] [[License and citation](#license-and-citation)]
+[[Introduction](#introduction)] [[Repository layout](#repository-layout)] [[Architecture](#architecture)] [[SPI protocol](#spi-protocol)] [[SPI slave FSM](#spi-slave-fsm)] [[Single-port RAM](#single-port-ram)] [[Verification](#verification)] [[FPGA implementation](#fpga-implementation)] [[Vivado results](#vivado-results)] [[Run it yourself](#run-it-yourself)] [[License and citation](#license-and-citation)]
 
 ## Introduction
 
@@ -13,7 +13,7 @@ This repository contains a complete digital design flow for an **SPI slave conne
 1. An **SPI slave** written as a finite state machine (FSM). It receives 10-bit frames on MOSI and sends 8-bit read data back on MISO.
 2. A **256 × 8 single-port synchronous RAM**. It decodes the two command bits of each frame to write an address, write data, read an address or read data.
 3. A **top-level wrapper** that connects the two blocks through a register stage.
-4. A **testbench** that preloads the memory and runs write and read transactions in QuestaSim.
+4. A **testbench** that preloads the memory and runs write and read transactions in QuestaSim or the Vivado simulator.
 5. **FPGA implementation** on a Xilinx Artix-7 (Basys 3 board) with Vivado, including pin constraints, an **Integrated Logic Analyzer (ILA)** debug core and the generated bitstream.
 
 The FSM encoding is set with the `fsm_encoding` synthesis attribute. Gray, one-hot and sequential encodings were compared for timing; the version in this repository uses **gray** encoding.
@@ -47,6 +47,7 @@ SPI-Slave-with-Single-Port-RAM/
 │   ├── project_viv.v        post-implementation Verilog netlist
 │   ├── project_netlist_viv.edn   EDIF netlist
 │   └── write_bitstream.pb   bitstream generation report
+├── docs/images/             Vivado screenshots used in this README
 ├── CITATION.cff
 └── LICENSE
 ```
@@ -114,13 +115,15 @@ stateDiagram-v2
     READ_DATA --> IDLE : SS_n = 1
 ```
 
-| State | Code (gray) | Function |
+| State | Code in RTL | Function |
 |-------|:-----------:|----------|
 | `IDLE` | `000` | Waits for `SS_n` to go low; clears counters (and registers on reset) |
 | `CHK_CMD` | `001` | Reads the first MOSI bit to choose the write or read path |
 | `WRITE` | `010` | Shifts 10 bits in, then raises `rx_valid` (write address or write data) |
 | `READ_ADD` | `011` | Shifts 10 bits in, raises `rx_valid` and sets an internal flag so that the next read goes to `READ_DATA` |
 | `READ_DATA` | `100` | Shifts the read-data command in, then serializes `tx_data` onto MISO when `tx_valid` is high; clears the flag |
+
+With `fsm_encoding = "gray"`, Vivado re-encodes these states during synthesis as `000`, `001`, `011`, `010` and `111`.
 
 The internal `chk_data` flag is what lets one MOSI value (`1`) lead to two different states: the first read transaction is always the address, and the second is always the data.
 
@@ -151,7 +154,7 @@ Signals to watch in the waveform (added by [sim/run.do](sim/run.do)): `SS_n`, `M
 
 ## FPGA implementation
 
-Target: **Xilinx Artix-7 xc7a35t (cpg236)** on the **Basys 3** board, implemented with **Vivado 2018.2**.
+Target: **Xilinx Artix-7 xc7a35t (cpg236)** on the **Basys 3** board, implemented with **Vivado** (first in 2018.2, then rebuilt in 2022.2; see [Vivado results](#vivado-results)).
 
 | Port | Pin | Basys 3 resource |
 |------|:---:|------------------|
@@ -172,14 +175,62 @@ This allows the internal SPI-to-RAM traffic to be captured on the real hardware 
 
 The [impl/](impl/) folder contains the post-implementation Verilog netlist, the EDIF netlist and the bitstream generation report.
 
+## Vivado results
+
+The whole flow was run in **Vivado 2022.2** for the Basys 3 part (`xc7a35tcpg236-1`): behavioral simulation, synthesis, implementation and bitstream generation, with the RTL, testbench and constraints in this repository unchanged.
+
+### Simulation
+
+The full testbench in the Vivado simulator: write address, write data, read address, read data, then a second write address. It ends at the last `$stop` (196 ns) with no `Error` message.
+
+![Vivado simulation of the full testbench](docs/images/vivado_sim_full.png)
+
+`FSM_state` uses the RTL codes: 0 = `IDLE`, 1 = `CHK_CMD`, 2 = `WRITE`, 3 = `READ_ADD`, 4 = `READ_DATA`.
+
+- **Write:** frames `0x00B` (address `0x0B`) and `0x102` (data `0x02`) reach the RAM, and `mem[0x0B]` changes from `0x5A` to `0x02`.
+- **Read:** frames `0x203` (address `0x03`) and `0x382` (read command) make the RAM return `tx_data = 0xE9`, which matches `mem[0x03]` in [sim/mem.dat](sim/mem.dat).
+
+Zoom on the read. MISO sends `1 1 1 0 1 0 0 1` = `0xE9`, MSB first, one bit per clock starting at 127 ns. The byte then repeats for as long as `SS_n` stays low.
+
+![Vivado simulation, zoom on the read transaction](docs/images/vivado_sim_read.png)
+
+### Elaborated schematic
+
+![Vivado elaborated schematic of SPI_wrapper](docs/images/vivado_schematic.png)
+
+### Implementation
+
+![Vivado project summary after bitstream generation](docs/images/vivado_project_summary.png)
+
+All timing constraints are met at 100 MHz, with no failing endpoints. The screenshot and the last column include the ILA debug core, which uses most of the logic.
+
+| Post-implementation (gray encoding) | Design only | With ILA debug core |
+|-------------------------------------|:-----------:|:-------------------:|
+| Slice LUTs | 66 (0.32 %) | 1338 (6.43 %) |
+| Slice registers | 87 (0.21 %) | 2144 (5.15 %) |
+| Block RAM tiles | 0.5 | 1 |
+| Worst setup slack (WNS) | 6.091 ns | 2.424 ns |
+| Worst hold slack (WHS) | 0.069 ns | 0.035 ns |
+| Total on-chip power (estimate) | 0.069 W | 0.081 W |
+
+FSM encoding comparison (same constraints, without the ILA core):
+
+| Encoding | WNS at 100 MHz | Slice LUTs | Slice registers |
+|----------|:--------------:|:----------:|:---------------:|
+| **gray** (used here) | **6.091 ns** | **66** | 87 |
+| one-hot | 6.033 ns | 78 | 89 |
+| sequential | 5.841 ns | 72 | 87 |
+
+Gray encoding gives the best slack and the fewest LUTs, but the differences are small for an FSM of this size.
+
 ## Run it yourself
 
 Pre-conditions:
 
-- **Simulation:** QuestaSim or ModelSim (any recent version).
+- **Simulation:** QuestaSim or ModelSim (any recent version), or the simulator included in Vivado.
 - **FPGA:** Vivado (2018.2 or newer) and a Basys 3 board (or another Artix-7 board, with the pins in the XDC changed).
 
-**Option 1: simulate**
+**Option 1: simulate in QuestaSim**
 
 ```
 cd sim
@@ -188,7 +239,18 @@ vsim -do run.do
 
 `run.do` creates the `work` library, compiles the RTL and the testbench, loads `SPItest`, adds the main signals to the waveform window and runs until `$stop`. Run it from the `sim/` folder so that `$readmemh("mem.dat", ...)` finds the memory file.
 
-**Option 2: build for the FPGA**
+**Option 2: simulate in Vivado**
+
+```
+cd sim
+xvlog ../rtl/spi.v ../rtl/ram.v ../rtl/SPI_wrapper.v ../tb/SPItest.v
+xelab -debug typical -timescale 1ns/1ps SPItest -s spi_sim
+xsim spi_sim -gui
+```
+
+In the GUI, add the signals to the waveform and use **Run All**. In a Vivado project, add [tb/SPItest.v](tb/SPItest.v) and [sim/mem.dat](sim/mem.dat) as simulation sources, set `SPItest` as the simulation top and choose **Run Behavioral Simulation**.
+
+**Option 3: build for the FPGA**
 
 1. Create a Vivado RTL project for part `xc7a35tcpg236-1` (Basys 3).
 2. Add the three files in [rtl/](rtl/) as design sources and set `SPI_wrapper` as the top module.
